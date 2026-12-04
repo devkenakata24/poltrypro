@@ -92,7 +92,7 @@ td{padding:7px 6px;border-bottom:1px solid var(--border);text-align:center}
   <h1>🐔 poltrypro</h1>
   <div class="flex">
     <button class="drive-pill" id="headerDriveBtn" onclick="connectGoogleDrive()">☁️ Drive</button>
-    <span class="badge" id="batchBadge">ব্যাচ ১০</span>
+    <span class="badge" id="batchBadge">ব্যাচ ১</span>
     <button class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,.6)" onclick="saveData(true)">💾</button>
   </div>
 </div>
@@ -286,7 +286,6 @@ function formatNum(n,dec=2){if(n==null||isNaN(n))return"0";return Number(n).toLo
 function toast(msg){const t=$("toast");if(!t)return;t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2800)}
 function today(){return new Date().toISOString().slice(0,10)}
 
-// Live Clock on Dashboard
 function updateLiveClock() {
   const el = $("liveClock");
   if (!el) return;
@@ -297,7 +296,6 @@ function updateLiveClock() {
 }
 setInterval(updateLiveClock, 1000);
 
-// Google Drive OAuth (Forces Separate Login / Account Selection Window)
 function initGoogleDrive() {
   try {
     if (window.google && google.accounts && google.accounts.oauth2) {
@@ -344,7 +342,7 @@ function updateDriveUI(connected, lastSyncText) {
   if (box) {
     box.innerHTML = connected
       ? `অবস্থা: <strong style="color:#006100">✅ Google Drive লগইন ও সংযুক্ত আছে</strong><br>${lastSyncText ? "সর্বশেষ সিঙ্ক: " + lastSyncText : "ফাইল: " + DRIVE_FILE_NAME}`
-      : `অবস্থা: <strong>সংযুক্ত নয়</strong> (লগইন বাটনে চাপলে আলাদা গুগল লগইন পেজ খুলবে, যেখানে আইডি-পাসওয়ার্ড দিয়ে লগইন করলে হিসাব <strong>${DRIVE_FILE_NAME}</strong> ফাইলে সেভ হবে)`;
+      : `অবস্থা: <strong>সংযুক্ত নয়</strong> (লগইন বাটনে চাপলে আলাদা গুগল লগইন উইন্ডো খুলবে, যেখানে আইডি-পাসওয়ার্ড দিয়ে লগইন করলে হিসাব <strong>${DRIVE_FILE_NAME}</strong> ফাইলে সেভ হবে)`;
   }
   if (discBtn) discBtn.style.display = connected ? "inline-flex" : "none";
 }
@@ -355,7 +353,6 @@ function connectGoogleDrive(forceLogin = true) {
     toast("গুগল লগইন পেজ লোড হচ্ছে, একটু পর আবার চেষ্টা করুন...");
     return;
   }
-  // Always open separate Google Account / Login popup
   tokenClient.requestAccessToken({ prompt: forceLogin ? "select_account consent" : "select_account" });
 }
 
@@ -503,7 +500,6 @@ async function loadFromGoogleDrive() {
   }
 }
 
-// Farm Profile Management (Name, Address, Phone)
 function getFarmProfile() {
   try {
     const saved = JSON.parse(localStorage.getItem("poltrypro_farm_profile") || "{}");
@@ -580,68 +576,22 @@ function getSlipFarmHeaderHtml() {
   `;
 }
 
-// Data Model & Migration for Multi-Order per Customer
+// Clean / Empty Default Batch (No sample customers or demo expenses)
 const defaultBatch=()=>({
-  batchNo:"10",farmName:"",farmAddress:"",ownerName:"",ownerMobile:"",
+  batchNo:"1",
+  farmName:"",
+  farmAddress:"",
+  ownerName:"",
+  ownerMobile:"",
   startDate:new Date().toISOString().slice(0,10),
-  totalChicks:520,mortality:20,avgWeight:2.2,totalFeedKg:1550,
-  chickCosts:[
-    {date:"2026-11-01",desc:"পেরাগন (বাচ্চা)",qty:520,rate:38,deposit:0},
-    {date:"2026-11-01",desc:"তুষ",qty:15,rate:240,deposit:0},
-    {date:"2026-11-01",desc:"গারি ভাড়া",qty:1,rate:300,deposit:0}
-  ],
-  feedCosts:[
-    {date:"2026-11-01",desc:"আমান স্টাটার",qty:5,rate:3580,deposit:0},
-    {date:"2026-11-18",desc:"আমান গ্রোয়ার",qty:10,rate:3600,deposit:0},
-    {date:"2026-11-23",desc:"আমান গ্রোয়ার",qty:10,rate:3600,deposit:35000},
-    {date:"",desc:"সেন্টু ভাই - আমান গ্রোয়ার",qty:3,rate:3600,deposit:0},
-    {date:"",desc:"মজিবর ভাই - আমান গ্রোয়ার",qty:3,rate:3550,deposit:7000}
-  ],
-  medicines:[
-    {name:"লিকোভেট ১০০",qty:1,price:300,date:"2026-11-01"},
-    {name:"এমক্সাসিলিন",qty:1,price:250,date:"2026-11-01"},
-    {name:"বুস্ট রেন",qty:1,price:1000,date:""},
-    {name:"এক্সলিভ",qty:1,price:450,date:""},
-    {name:"সেফ গার্ড পাউডার",qty:1,price:700,date:""},
-    {name:"নিউমাইসিন",qty:3,price:320,date:""},
-    {name:"প্রক্সাসিন ১ লি",qty:1,price:1400,date:""},
-    {name:"পিএইচ ৫০০ মিলি",qty:1,price:400,date:""},
-    {name:"থায়াবিন",qty:1,price:80,date:""}
-  ],
-  customers:[
-    {
-      name:"রুবেল",activeOrder:0,
-      orders:[{
-        date:"2026-11-29",rate:140,
-        entries:[{kg:17.7,pcs:10},{kg:17.2,pcs:10},{kg:17.0,pcs:10},{kg:16.5,pcs:10},{kg:17.5,pcs:10},{kg:17.5,pcs:10}],
-        deposits:[{amount:14450,date:"2026-12-03"}]
-      }]
-    },
-    {
-      name:"আসাদ ভাই",activeOrder:0,
-      orders:[{
-        date:"2026-11-29",rate:140,
-        entries:[{kg:18.4,pcs:10},{kg:19.0,pcs:10},{kg:17.8,pcs:10},{kg:18.5,pcs:10},{kg:18.1,pcs:10},{kg:18.3,pcs:10},{kg:18.6,pcs:10},{kg:18.2,pcs:10},{kg:18.8,pcs:10},{kg:18.2,pcs:10}],
-        deposits:[{amount:24000,date:"2026-12-03"}]
-      }]
-    },
-    {
-      name:"মজিবর ভাই",activeOrder:0,
-      orders:[{
-        date:"2026-12-04",rate:145,
-        entries:[{kg:22.6,pcs:10},{kg:25.4,pcs:10},{kg:23.6,pcs:10},{kg:24.7,pcs:10},{kg:24.3,pcs:10},{kg:24.3,pcs:10},{kg:23.5,pcs:10},{kg:24.5,pcs:10},{kg:25.0,pcs:10},{kg:24.5,pcs:10},{kg:23.8,pcs:10},{kg:22.8,pcs:10},{kg:24.4,pcs:10},{kg:26.4,pcs:10},{kg:49.1,pcs:20}],
-        deposits:[]
-      }]
-    },
-    {
-      name:"কামাল ভাই",activeOrder:0,
-      orders:[{
-        date:"2026-12-04",rate:145,
-        entries:[{kg:23.7,pcs:10},{kg:21.6,pcs:10},{kg:23.6,pcs:10},{kg:22.7,pcs:10},{kg:23.3,pcs:10},{kg:23.0,pcs:10},{kg:24.0,pcs:10},{kg:20.5,pcs:10}],
-        deposits:[]
-      }]
-    }
-  ],
+  totalChicks:0,
+  mortality:0,
+  avgWeight:0,
+  totalFeedKg:0,
+  chickCosts:[],
+  feedCosts:[],
+  medicines:[],
+  customers:[],
   activeCustomer:0
 });
 
@@ -663,7 +613,7 @@ function migrateCustomerData(batchObj) {
       };
     }
     if (!c.orders.length) {
-      c.orders = [{ date: today(), rate: 140, entries: [], deposits: [] }];
+      c.orders = [{ date: today(), rate: 0, entries: [], deposits: [] }];
     }
     if (typeof c.activeOrder !== "number" || c.activeOrder >= c.orders.length) {
       c.activeOrder = 0;
@@ -675,10 +625,8 @@ function migrateCustomerData(batchObj) {
 
 let data=defaultBatch(),batchHistory=[];
 
-// Navigation
 document.querySelectorAll(".nav button").forEach(btn=>{btn.addEventListener("click",()=>{document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));btn.classList.add("active");$("page-"+btn.dataset.page).classList.add("active");if(btn.dataset.page==="dashboard"){renderFarmProfileUI();renderDashboard();}if(btn.dataset.page==="sales")renderSales();if(btn.dataset.page==="summary")renderSummary();if(btn.dataset.page==="cost"){renderFarmProfileUI();renderCost();}if(btn.dataset.page==="batches")renderBatchHistory();if(btn.dataset.page==="settings")renderFarmProfileUI();})});
 
-// Cost & FCR
 function calcFCR(){const chicks=+$("totalChicks").value||0,mort=+$("mortality").value||0,remaining=chicks-mort;$("remaining").value=remaining;const avg=+$("avgWeight").value||0,feed=+$("totalFeedKg").value||0;$("fcr").value=remaining>0?(feed/remaining).toFixed(2):0;data.totalChicks=chicks;data.mortality=mort;data.avgWeight=avg;data.totalFeedKg=feed;updateGrandTotals()}
 function updateBatchInfo(){data.batchNo=$("batchNo").value;data.ownerName=$("ownerName").value;$("batchBadge").textContent="ব্যাচ "+data.batchNo;saveData()}
 function renderCost(){
@@ -705,7 +653,6 @@ function addMedRow(){data.medicines.push({name:"",qty:1,price:0,date:today()});r
 function updateCostTotals(){let chickT=0,chickD=0;(data.chickCosts||[]).forEach(r=>{chickT+=(r.qty||0)*(r.rate||0);chickD+=(r.deposit||0)});$("chickTotal").textContent=formatNum(chickT);$("chickDeposit").textContent=formatNum(chickD);let feedT=0,feedD=0;(data.feedCosts||[]).forEach(r=>{feedT+=(r.qty||0)*(r.rate||0);feedD+=(r.deposit||0)});$("feedTotal").textContent=formatNum(feedT);$("feedDeposit").textContent=formatNum(feedD);let medT=0;(data.medicines||[]).forEach(r=>medT+=(r.qty||0)*(r.price||0));$("medTotal").textContent=formatNum(medT);updateGrandTotals()}
 function getTotalCost(){let t=0;(data.chickCosts||[]).forEach(r=>t+=(r.qty||0)*(r.rate||0));(data.feedCosts||[]).forEach(r=>t+=(r.qty||0)*(r.rate||0));(data.medicines||[]).forEach(r=>t+=(r.qty||0)*(r.price||0));return t}
 
-// Order & Customer Totals
 function getOrderTotals(o) {
   let kg = 0, pcs = 0;
   (o.entries || []).forEach(e => {
@@ -743,7 +690,6 @@ function getAllSales(){
 
 function updateGrandTotals(){const cost=getTotalCost(),sales=getAllSales(),profit=sales.totalBill-cost;if($("grandCost")){$("grandCost").textContent=formatNum(cost)+" ৳";$("grandSales").textContent=formatNum(sales.totalBill)+" ৳";$("grandProfit").textContent=formatNum(profit)+" ৳";$("grandProfit").style.color=profit>=0?"#90EE90":"#FF6B6B"}}
 
-// Sales Rendering with Multiple Orders per Customer
 function renderSales(){
   const tabs=$("customerTabs");
   tabs.innerHTML="";
@@ -756,13 +702,13 @@ function renderSales(){
   });
 
   if(!(data.customers||[]).length){
-    $("salesContent").innerHTML=`<div style="text-align:center;padding:40px;color:#64748b">কোনো কাস্টমার নেই</div>`;
+    $("salesContent").innerHTML=`<div class="card" style="text-align:center;padding:40px;color:#64748b">কোনো কাস্টমার নেই। উপরে <strong>+ নতুন কাস্টমার</strong> বাটনে চাপুন।</div>`;
     return;
   }
 
   const c = data.customers[data.activeCustomer] || data.customers[0];
   if (!Array.isArray(c.orders) || !c.orders.length) {
-    c.orders = [{ date: today(), rate: 140, entries: [], deposits: [] }];
+    c.orders = [{ date: today(), rate: 0, entries: [], deposits: [] }];
   }
   const activeOrdIdx = Math.min(c.activeOrder || 0, c.orders.length - 1);
   c.activeOrder = activeOrdIdx;
@@ -770,7 +716,6 @@ function renderSales(){
   const ot = getOrderTotals(ord);
   const ct = getCustomerTotals(c);
 
-  // Order sub-tabs for same customer
   let orderTabsHtml = `<div class="order-tabs"><span style="font-size:.82rem;font-weight:700;color:#1F4E79">চালানসমূহ:</span>`;
   c.orders.forEach((o, idx) => {
     orderTabsHtml += `<button class="order-tab ${idx === activeOrdIdx ? "active" : ""}" onclick="switchCustomerOrder(${idx})">চালান #${idx + 1} (${o.date || "তারিখ নেই"})</button>`;
@@ -852,7 +797,7 @@ function renderSales(){
 function getActiveOrder() {
   const c = data.customers[data.activeCustomer];
   if (!c) return null;
-  if (!Array.isArray(c.orders) || !c.orders.length) c.orders = [{ date: today(), rate: 140, entries: [], deposits: [] }];
+  if (!Array.isArray(c.orders) || !c.orders.length) c.orders = [{ date: today(), rate: 0, entries: [], deposits: [] }];
   return c.orders[c.activeOrder || 0];
 }
 
@@ -863,7 +808,7 @@ function switchCustomerOrder(idx) {
 
 function addCustomerOrder() {
   const c = data.customers[data.activeCustomer];
-  const lastRate = c.orders && c.orders.length ? c.orders[c.orders.length - 1].rate : 140;
+  const lastRate = c.orders && c.orders.length ? c.orders[c.orders.length - 1].rate : 0;
   c.orders.push({ date: today(), rate: lastRate, entries: [], deposits: [] });
   c.activeOrder = c.orders.length - 1;
   renderSales();
@@ -909,10 +854,9 @@ function removeDeposit(idx){getActiveOrder().deposits.splice(idx,1);renderSales(
 
 function updateCustomerName(val){data.customers[data.activeCustomer].name=val;renderSales();saveData()}
 function updateOrderField(field,val){const ord=getActiveOrder();ord[field]=val;if(field==="rate"||field==="date")renderSales();saveData()}
-function addCustomer(){const name=prompt("কাস্টমারের নাম:");if(!name)return;data.customers.push({name,activeOrder:0,orders:[{date:today(),rate:140,entries:[],deposits:[]}]});data.activeCustomer=data.customers.length-1;renderSales();saveData();toast("কাস্টমার যোগ হয়েছে")}
+function addCustomer(){const name=prompt("কাস্টমারের নাম:");if(!name)return;data.customers.push({name,activeOrder:0,orders:[{date:today(),rate:0,entries:[],deposits:[]}]});data.activeCustomer=data.customers.length-1;renderSales();saveData();toast("কাস্টমার যোগ হয়েছে")}
 function deleteCustomer(){if(!confirm("এই কাস্টমারের সব হিসাব মুছবেন?"))return;data.customers.splice(data.activeCustomer,1);data.activeCustomer=Math.max(0,data.activeCustomer-1);renderSales();saveData()}
 
-// 1. Weight-only Slip (Row-by-row entries + Total Pcs & Kg)
 function showWeightSlip() {
   const c = data.customers[data.activeCustomer];
   const ordIdx = c.activeOrder || 0;
@@ -947,7 +891,6 @@ function showWeightSlip() {
   $("slipModal").classList.add("show");
 }
 
-// 2. Single Order Financial Slip
 function showSingleOrderSlip() {
   const c = data.customers[data.activeCustomer];
   const ordIdx = c.activeOrder || 0;
@@ -978,7 +921,6 @@ function showSingleOrderSlip() {
   $("slipModal").classList.add("show");
 }
 
-// 3. Combined Multi-Order Slip for Customer
 function showCombinedCustomerSlip() {
   const c = data.customers[data.activeCustomer];
   const ct = getCustomerTotals(c);
@@ -1023,7 +965,6 @@ function showCombinedCustomerSlip() {
 
 function closeSlip(){$("slipModal").classList.remove("show")}
 
-// Summary & Dashboard
 function renderSummary(){
   const sales=getAllSales();
   $("sumPieces").textContent=sales.totalPcs;
@@ -1049,8 +990,7 @@ function renderDashboard(){
   $("dashDue").innerHTML=dueHtml||`<div style="text-align:center;padding:20px;color:#64748b">কোনো বাকি নেই 🎉</div>`;$("batchBadge").textContent="ব্যাচ "+(data.batchNo||"");
 }
 
-// Batches & Storage
-function startNewBatch(){if(!confirm("নতুন ব্যাচ শুরু করবেন?\n\nবর্তমান ব্যাচ আর্কাইভ করে নতুন খালি ব্যাচ খুলবে।"))return;saveCurrentBatchToHistory(true);const p=getFarmProfile();data=defaultBatch();data.farmName=p.name;data.farmAddress=p.address;data.ownerMobile=p.phone;data.batchNo=prompt("নতুন ব্যাচ নম্বর দিন:",String(Number(data.batchNo||10)+1))||"11";data.customers=[];data.chickCosts=[];data.feedCosts=[];data.medicines=[];data.totalChicks=0;data.mortality=0;data.totalFeedKg=0;saveData();renderCost();renderDashboard();toast("নতুন ব্যাচ শুরু হয়েছে: "+data.batchNo);document.querySelector('[data-page="cost"]').click()}
+function startNewBatch(){if(!confirm("নতুন ব্যাচ শুরু করবেন?\n\nবর্তমান ব্যাচ আর্কাইভ করে নতুন খালি ব্যাচ খুলবে।"))return;saveCurrentBatchToHistory(true);const p=getFarmProfile();data=defaultBatch();data.farmName=p.name;data.farmAddress=p.address;data.ownerMobile=p.phone;data.batchNo=prompt("নতুন ব্যাচ নম্বর দিন:",String(Number(data.batchNo||1)+1))||"2";saveData();renderCost();renderDashboard();toast("নতুন ব্যাচ শুরু হয়েছে: "+data.batchNo);document.querySelector('[data-page="cost"]').click()}
 function saveCurrentBatchToHistory(silent){batchHistory.unshift({id:"batch_"+(data.batchNo||"x")+"_"+Date.now(),name:"ব্যাচ "+(data.batchNo||"?"),savedAt:new Date().toLocaleString("bn-BD"),data:JSON.parse(JSON.stringify(data))});if(batchHistory.length>20)batchHistory=batchHistory.slice(0,20);localStorage.setItem("poultryBatchHistory",JSON.stringify(batchHistory));if(driveAccessToken)syncToGoogleDrive(false);if(!silent)toast("ব্যাচ আর্কাইভ হয়েছে");renderBatchHistory()}
 function renderBatchHistory(){const list=$("batchHistoryList");if(!batchHistory.length){list.innerHTML=`<div style="text-align:center;padding:30px;color:#64748b">কোনো আর্কাইভ ব্যাচ নেই</div>`;return}
 list.innerHTML=batchHistory.map((b,i)=>`<div class="flex-between" style="padding:12px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:8px"><div><strong>${b.name}</strong><br><span style="font-size:.8rem;color:#64748b">${b.savedAt}</span></div><div class="flex"><button class="btn btn-primary btn-sm" onclick="loadBatchFromHistory(${i})">লোড</button><button class="btn btn-danger btn-sm" onclick="deleteHistoryBatch(${i})">×</button></div></div>`).join("")}
@@ -1073,7 +1013,7 @@ function loadData(){
     }catch(e){batchHistory=[]}
   }
 }
-function resetData(){if(!confirm("বর্তমান ব্যাচের সব ডাটা মুছে যাবে। নিশ্চিত?"))return;const p=getFarmProfile();data=defaultBatch();data.farmName=p.name;data.farmAddress=p.address;data.ownerMobile=p.phone;data.customers=[];data.chickCosts=[];data.feedCosts=[];data.medicines=[];localStorage.removeItem("poultryBatchData_v2");renderCost();renderSales();renderDashboard();toast("রিসেট হয়েছে")}
+function resetData(){if(!confirm("বর্তমান ব্যাচের সব ডাটা মুছে যাবে। নিশ্চিত?"))return;const p=getFarmProfile();data=defaultBatch();data.farmName=p.name;data.farmAddress=p.address;data.ownerMobile=p.phone;localStorage.removeItem("poultryBatchData_v2");renderCost();renderSales();renderDashboard();toast("রিসেট হয়েছে")}
 function exportJSON(){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`poltrypro_ব্যাচ_${data.batchNo||"x"}_${today()}.json`;a.click();toast("JSON ফাইল ডাউনলোড হয়েছে")}
 function exportAllBatches(){const payload={appName:APP_NAME,appTitle:APP_TITLE,farmProfile:getFarmProfile(),current:data,history:batchHistory,exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`poltrypro_সব_ব্যাচ_${today()}.json`;a.click();toast("সব ব্যাচের ব্যাকআপ ডাউনলোড হয়েছে")}
 function importJSON(){const input=document.createElement("input");input.type="file";input.accept=".json";input.onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>{try{const parsed=JSON.parse(ev.target.result);if(parsed.farmProfile)localStorage.setItem("poltrypro_farm_profile",JSON.stringify(parsed.farmProfile));if(parsed.current&&parsed.history){data=migrateCustomerData(parsed.current);batchHistory=(parsed.history||[]).map(h=>({...h,data:migrateCustomerData(h.data)}));localStorage.setItem("poultryBatchHistory",JSON.stringify(batchHistory))}else{data=migrateCustomerData(parsed)}saveData(true);renderFarmProfileUI();renderCost();renderSales();renderDashboard();toast("ডাটা সফলভাবে লোড হয়েছে")}catch(err){alert("ফাইল পড়া যায়নি। সঠিক JSON ফাইল সিলেক্ট করুন।")}};reader.readAsText(file)};input.click()}
