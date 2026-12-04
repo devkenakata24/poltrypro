@@ -1,0 +1,16 @@
+{
+  "name": "poltry manager pro",
+  "short_name": "poltrypro",
+  "start_url": "/poltrypro/",
+  "scope": "/poltrypro/",
+  "display": "standalone",
+  "background_color": "#f0f4f8",
+  "theme_color": "#1F4E79",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1864/1864514.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
